@@ -1,0 +1,57 @@
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: var(--brand-deep);
+  color: var(--on-brand);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.centerBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--on-brand);
+}
+
+.logoMark {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.progressTrack {
+  width: 10rem;
+  height: 1px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  position: relative;
+}
+
+.progressFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background-color: var(--on-brand);
+  transform-origin: left;
+}

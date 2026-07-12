@@ -3,6 +3,7 @@ import { api } from '../api';
 import { useAuth, useToast } from '../store';
 import Icon from '../icons';
 import { PageHeader, Table, Modal, Field, Select, StatusBadge, Loading, EmptyState, Avatar, fmtDate } from '../ui';
+import styles from './Audit.module.css';
 
 export default function Audit() {
   const { user } = useAuth();
@@ -21,29 +22,53 @@ export default function Audit() {
   return (
     <div>
       <PageHeader title="Physical Audits" subtitle="Run verification cycles against the register. Missing or damaged items update asset records on close.">
-        {canCreate && <button className="btn-primary" onClick={() => setCreate(true)}><Icon name="plus" className="w-4 h-4" /> New Audit Cycle</button>}
+        {canCreate && (
+          <button className={styles.btnPrimary} onClick={() => setCreate(true)}>
+            <Icon name="plus" style={{ width: '1rem', height: '1rem' }} /> New Audit Cycle
+          </button>
+        )}
       </PageHeader>
 
       {!cycles ? <Loading /> : cycles.length === 0 ? (
-        <div className="card"><EmptyState icon="audit" title="No audit cycles yet" subtitle={canCreate ? 'Create a cycle to verify a department, location, or the full register.' : 'Audit cycles will appear here once an admin creates one.'} /></div>
+        <div className={styles.card}>
+          <EmptyState icon="audit" title="No audit cycles yet" subtitle={canCreate ? 'Create a cycle to verify a department, location, or the full register.' : 'Audit cycles will appear here once an admin creates one.'} />
+        </div>
       ) : (
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className={styles.grid}>
           {cycles.map(c => {
             const pct = c.total ? Math.round((c.checked / c.total) * 100) : 0;
             return (
-              <button key={c.id} onClick={() => setOpenId(c.id)} className="card p-5 text-left hover:shadow-lift transition-shadow">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="font-semibold text-slate-800">{c.name}</div>
+              <button key={c.id} onClick={() => setOpenId(c.id)} className={styles.cardClick}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.75rem', width: '100%' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{c.name}</div>
                   <StatusBadge value={c.status} />
                 </div>
-                <div className="text-xs text-slate-400 mt-1 capitalize">{c.scope_type}{c.scope_value ? ` · ${c.scope_value}` : ''}</div>
-                <div className="mt-4">
-                  <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5"><span>{c.checked}/{c.total} verified</span><span className="font-semibold">{pct}%</span></div>
-                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-brand-600 rounded-full transition-all" style={{ width: `${pct}%` }} /></div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--ink-soft)', marginTop: '0.25rem', textTransform: 'capitalize' }}>
+                  {c.scope_type}{c.scope_value ? ` · ${c.scope_value}` : ''}
                 </div>
-                <div className="flex items-center justify-between mt-4">
-                  <div className="flex -space-x-2">{c.auditors.slice(0, 4).map(a => <Avatar key={a.id} name={a.name} size="sm" />)}{c.auditors.length === 0 && <span className="text-xs text-slate-400">No auditors</span>}</div>
-                  {c.discrepancies > 0 && <span className="pill bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-600/20">{c.discrepancies} discrepancies</span>}
+                <div style={{ marginTop: '1rem', width: '100%' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--ink-soft)', marginBottom: '0.375rem' }}>
+                    <span>{c.checked}/{c.total} verified</span>
+                    <span style={{ fontWeight: 600 }}>{pct}%</span>
+                  </div>
+                  <div className={styles.progressTrack}>
+                    <div className={styles.progressFill} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '1rem', width: '100%' }}>
+                  <div style={{ display: 'flex', marginLeft: '0.25rem' }}>
+                    {c.auditors.slice(0, 4).map((a, i) => (
+                      <div key={a.id} style={{ marginLeft: i > 0 ? '-0.5rem' : '0', zIndex: 10 - i }}>
+                        <Avatar name={a.name} size="sm" />
+                      </div>
+                    ))}
+                    {c.auditors.length === 0 && <span style={{ fontSize: '0.75rem', color: 'var(--ink-soft)' }}>No auditors</span>}
+                  </div>
+                  {c.discrepancies > 0 && (
+                    <span className="pill" style={{ backgroundColor: 'rgba(214, 69, 69, 0.1)', color: 'var(--status-lost)', border: '1px solid rgba(214, 69, 69, 0.15)', fontSize: '0.75rem' }}>
+                      {c.discrepancies} discrepancies
+                    </span>
+                  )}
                 </div>
               </button>
             );
@@ -62,6 +87,7 @@ function AuditDetail({ id, onBack }) {
   const [c, setC] = useState(null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
+  
   const load = () => api.get(`/audits/${id}`).then(setC);
   useEffect(() => { load(); }, [id]);
 
@@ -69,10 +95,15 @@ function AuditDetail({ id, onBack }) {
     try { await api.post(`/audits/${id}/items/${item.id}`, { status }); load(); }
     catch (e) { toast.error(e.message); }
   };
+  
   const close = async () => {
     if (!confirm('Close this audit cycle? Missing items will be marked lost and damaged items flagged. This cannot be undone.')) return;
     setBusy(true);
-    try { const r = await api.post(`/audits/${id}/close`); toast.success(`Audit closed — ${r.discrepancies} discrepancies applied.`); load(); }
+    try {
+      const r = await api.post(`/audits/${id}/close`);
+      toast.success(`Audit closed — ${r.discrepancies} discrepancies applied.`);
+      load();
+    }
     catch (e) { toast.error(e.message); } finally { setBusy(false); }
   };
 
@@ -83,31 +114,68 @@ function AuditDetail({ id, onBack }) {
 
   return (
     <div>
-      <button onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-700 mb-4"><Icon name="chevron" className="w-4 h-4 rotate-90" /> Back to audits</button>
+      <button onClick={onBack} className={styles.btnSubtle} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', marginBottom: '1rem', padding: '0.25rem 0.5rem' }}>
+        <Icon name="chevron" style={{ width: '1rem', height: '1rem', transform: 'rotate(90deg)' }} /> Back to audits
+      </button>
       <PageHeader title={c.name} subtitle={`${c.scope_type}${c.scope_value ? ` · ${c.scope_value}` : ''} · ${c.items.length} assets in scope`}>
         <StatusBadge value={c.status} />
-        {canClose && !closed && <button className="btn-primary" onClick={close} disabled={busy}>{busy ? 'Closing…' : 'Close cycle'}</button>}
+        {canClose && !closed && (
+          <button className={styles.btnPrimary} onClick={close} disabled={busy}>
+            {busy ? 'Closing…' : 'Close cycle'}
+          </button>
+        )}
       </PageHeader>
 
-      <div className="card p-5 mb-5">
-        <div className="flex items-center justify-between text-sm mb-2"><span className="text-slate-500">Progress</span><span className="font-semibold text-slate-700">{checked}/{c.items.length} checked · {pct}%</span></div>
-        <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-brand-600 rounded-full transition-all" style={{ width: `${pct}%` }} /></div>
+      <div className={styles.card} style={{ padding: '1.25rem', marginBottom: '1.25rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.875rem', marginBottom: '0.5rem' }}>
+          <span style={{ color: 'var(--ink-soft)' }}>Progress</span>
+          <span style={{ fontWeight: 600, color: 'var(--ink)' }}>{checked}/{c.items.length} checked · {pct}%</span>
+        </div>
+        <div className={styles.progressTrack} style={{ height: '0.625rem' }}>
+          <div className={styles.progressFill} style={{ width: `${pct}%` }} />
+        </div>
       </div>
 
-      <div className="card overflow-hidden">
+      <div className={styles.card}>
         <Table columns={[{ label: 'Asset' }, { label: 'Location' }, { label: 'Auditor' }, { label: 'Result' }, { label: '', right: true }]}>
           {c.items.map(it => (
-            <tr key={it.id} className="hover:bg-slate-50">
-              <td className="td"><div className="font-semibold text-slate-800">{it.asset_name}</div><div className="text-xs text-slate-400">{it.tag}</div></td>
-              <td className="td text-slate-500">{it.location || '—'}</td>
-              <td className="td text-slate-500">{it.auditor_name || '—'}</td>
+            <tr key={it.id} className="tr">
+              <td className="td">
+                <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{it.asset_name}</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--ink-soft)' }}>{it.tag}</div>
+              </td>
+              <td className="td" style={{ color: 'var(--ink-soft)' }}>{it.location || '—'}</td>
+              <td className="td" style={{ color: 'var(--ink-soft)' }}>{it.auditor_name || '—'}</td>
               <td className="td"><StatusBadge value={it.status} /></td>
-              <td className="td text-right">
-                {closed ? <span className="text-xs text-slate-400">Locked</span> : (
-                  <span className="inline-flex gap-1.5 justify-end">
-                    <button className={`btn-subtle !px-2.5 !py-1.5 ${it.status === 'verified' ? 'bg-emerald-50 text-emerald-700' : ''}`} onClick={() => mark(it, 'verified')} title="Verified">Verify</button>
-                    <button className={`btn-subtle !px-2.5 !py-1.5 ${it.status === 'damaged' ? 'bg-amber-50 text-amber-700' : ''}`} onClick={() => mark(it, 'damaged')} title="Damaged">Damaged</button>
-                    <button className={`btn-subtle !px-2.5 !py-1.5 ${it.status === 'missing' ? 'bg-rose-50 text-rose-600' : ''}`} onClick={() => mark(it, 'missing')} title="Missing">Missing</button>
+              <td className="td" style={{ textAlign: 'right' }}>
+                {closed ? (
+                  <span style={{ fontSize: '0.75rem', color: 'var(--ink-soft)' }}>Locked</span>
+                ) : (
+                  <span style={{ display: 'inline-flex', gap: '0.375rem', justifyContent: 'flex-end' }}>
+                    <button
+                      className={styles.btnSubtle}
+                      style={it.status === 'verified' ? { backgroundColor: 'rgba(47, 158, 91, 0.1)', color: 'var(--status-available)' } : undefined}
+                      onClick={() => mark(it, 'verified')}
+                      title="Verified"
+                    >
+                      Verify
+                    </button>
+                    <button
+                      className={styles.btnSubtle}
+                      style={it.status === 'damaged' ? { backgroundColor: 'rgba(217, 154, 27, 0.1)', color: 'var(--status-maintenance)' } : undefined}
+                      onClick={() => mark(it, 'damaged')}
+                      title="Damaged"
+                    >
+                      Damaged
+                    </button>
+                    <button
+                      className={styles.btnSubtle}
+                      style={it.status === 'missing' ? { backgroundColor: 'rgba(214, 69, 69, 0.1)', color: 'var(--status-lost)' } : undefined}
+                      onClick={() => mark(it, 'missing')}
+                      title="Missing"
+                    >
+                      Missing
+                    </button>
                   </span>
                 )}
               </td>
@@ -124,9 +192,12 @@ function CreateModal({ users, depts, onClose, onDone }) {
   const [auditors, setAuditors] = useState([]);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
+  
   const set = (k) => (e) => setF(s => ({ ...s, [k]: e.target.value }));
   const toggle = (id) => setAuditors(a => a.includes(id) ? a.filter(x => x !== id) : [...a, id]);
+  
   const eligible = users.filter(u => u.status === 'active' && ['admin', 'asset_manager', 'dept_head'].includes(u.role));
+  
   const save = async () => {
     if (!f.name.trim()) return toast.error('Name the audit cycle.');
     setBusy(true);
@@ -135,34 +206,60 @@ function CreateModal({ users, depts, onClose, onDone }) {
       toast.success('Audit cycle created.'); onDone();
     } catch (e) { toast.error(e.message); setBusy(false); }
   };
+
   return (
     <Modal open onClose={onClose} title="New Audit Cycle" subtitle="Define the scope and assign auditors. Assets in scope are snapshotted into checklist items." wide
-      footer={<><button className="btn-ghost" onClick={onClose}>Cancel</button><button className="btn-primary" onClick={save} disabled={busy}>{busy ? 'Creating…' : 'Create cycle'}</button></>}>
-      <div className="space-y-4">
-        <Field label="Cycle name" required><input className="input" value={f.name} onChange={set('name')} placeholder="Q3 IT Equipment Audit" autoFocus /></Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Scope"><Select value={f.scope_type} onChange={(e) => { set('scope_type')(e); setF(s => ({ ...s, scope_value: '' })); }}>
-            <option value="all">Entire register</option>
-            <option value="department">By department</option>
-            <option value="location">By location</option>
-          </Select></Field>
-          {f.scope_type === 'department' && <Field label="Department"><Select value={f.scope_value} onChange={set('scope_value')}><option value="">Select department</option>{depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</Select></Field>}
-          {f.scope_type === 'location' && <Field label="Location contains"><input className="input" value={f.scope_value} onChange={set('scope_value')} placeholder="e.g. Floor 3" /></Field>}
+      footer={<><button className={styles.btnGhost} onClick={onClose}>Cancel</button><button className={styles.btnPrimary} onClick={save} disabled={busy}>{busy ? 'Creating…' : 'Create cycle'}</button></>}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <Field label="Cycle name" required>
+          <input className={styles.formInput} value={f.name} onChange={set('name')} placeholder="Q3 IT Equipment Audit" autoFocus />
+        </Field>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+          <Field label="Scope">
+            <Select value={f.scope_type} onChange={(e) => { set('scope_type')(e); setF(s => ({ ...s, scope_value: '' })); }}>
+              <option value="all">Entire register</option>
+              <option value="department">By department</option>
+              <option value="location">By location</option>
+            </Select>
+          </Field>
+          {f.scope_type === 'department' && (
+            <Field label="Department">
+              <Select value={f.scope_value} onChange={set('scope_value')}>
+                <option value="">Select department</option>
+                {depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </Select>
+            </Field>
+          )}
+          {f.scope_type === 'location' && (
+            <Field label="Location contains">
+              <input className={styles.formInput} value={f.scope_value} onChange={set('scope_value')} placeholder="e.g. Floor 3" />
+            </Field>
+          )}
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Start date"><input className="input" type="date" value={f.start_date} onChange={set('start_date')} /></Field>
-          <Field label="Target end date"><input className="input" type="date" value={f.end_date} onChange={set('end_date')} /></Field>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+          <Field label="Start date"><input className={styles.formInput} type="date" value={f.start_date} onChange={set('start_date')} /></Field>
+          <Field label="Target end date"><input className={styles.formInput} type="date" value={f.end_date} onChange={set('end_date')} /></Field>
         </div>
         <Field label="Assign auditors" hint="Selected auditors are notified.">
-          <div className="grid grid-cols-2 gap-2 mt-1">
-            {eligible.map(u => (
-              <button key={u.id} type="button" onClick={() => toggle(u.id)}
-                className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors ${auditors.includes(u.id) ? 'border-brand-400 bg-brand-50/50' : 'border-slate-200 hover:border-slate-300'}`}>
-                <Avatar name={u.name} size="sm" />
-                <span className="min-w-0"><span className="block text-sm font-medium text-slate-700 truncate">{u.name}</span><span className="block text-xs text-slate-400 truncate">{u.department_name || 'No dept'}</span></span>
-                {auditors.includes(u.id) && <Icon name="check" className="w-4 h-4 text-brand-600 ml-auto" />}
-              </button>
-            ))}
+          <div className={styles.auditorGrid}>
+            {eligible.map(u => {
+              const isSelected = auditors.includes(u.id);
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => toggle(u.id)}
+                  className={`${styles.auditorCard} ${isSelected ? styles.auditorSelected : ''}`}
+                >
+                  <Avatar name={u.name} size="sm" />
+                  <span className={styles.auditorInfo} style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+                    <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.name}</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--ink-soft)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.department_name || 'No dept'}</span>
+                  </span>
+                  {isSelected && <Icon name="check" style={{ width: '1rem', height: '1rem', color: 'var(--brand)', marginLeft: 'auto' }} />}
+                </button>
+              );
+            })}
           </div>
         </Field>
       </div>

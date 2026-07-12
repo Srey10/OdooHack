@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './store';
 import { Loading } from './ui';
 import Layout from './Layout';
+import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Organization from './pages/Organization';
@@ -26,7 +27,13 @@ export default function App() {
   const { user, ready } = useAuth();
   return (
     <Routes>
+      {/* Public Landing Page */}
+      <Route path="/" element={<LandingPage />} />
+      
+      {/* Auth routes */}
       <Route path="/login" element={ready && user ? <Navigate to="/dashboard" replace /> : <Login />} />
+      
+      {/* App Shell protected routes */}
       <Route element={<Protected><Layout /></Protected>}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/organization" element={<Protected roles={['admin']}><Organization /></Protected>} />
@@ -38,7 +45,9 @@ export default function App() {
         <Route path="/reports" element={<Protected roles={['admin', 'asset_manager', 'dept_head']}><Reports /></Protected>} />
         <Route path="/activity" element={<Activity />} />
       </Route>
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      
+      {/* Catch-all */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

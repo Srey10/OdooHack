@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import Icon from '../icons';
 import { PageHeader, Loading, EmptyState, Avatar, roleLabel, timeAgo, fmtDateTime } from '../ui';
+import styles from './Activity.module.css';
 
 const ICON_FOR = (action) => {
   if (action.includes('alloc')) return { name: 'transfer', tone: 'brand' };
@@ -15,7 +16,6 @@ const ICON_FOR = (action) => {
   if (action.includes('created') || action.includes('department') || action.includes('category')) return { name: 'building', tone: 'slate' };
   return { name: 'activity', tone: 'slate' };
 };
-const TONE = { brand: 'bg-brand-50 text-brand-600', emerald: 'bg-emerald-50 text-emerald-600', amber: 'bg-amber-50 text-amber-600', violet: 'bg-violet-50 text-violet-600', slate: 'bg-slate-100 text-slate-500' };
 
 export default function Activity() {
   const [rows, setRows] = useState(null);
@@ -47,32 +47,42 @@ export default function Activity() {
     <div>
       <PageHeader title="Activity Log" subtitle="A complete, chronological audit trail of every action across the platform." />
 
-      <div className="relative mb-5 max-w-md">
-        <Icon name="search" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-        <input className="input !pl-10" placeholder="Search actions, people or assets…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className={styles.searchWrapper} style={{ marginBottom: '1.25rem', maxWidth: '28rem' }}>
+        <Icon name="search" className={styles.searchIcon} style={{ width: '1rem', height: '1rem' }} />
+        <input className={styles.searchInput} style={{ paddingLeft: '2.5rem' }} placeholder="Search actions, people or assets…" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
 
       {!rows ? <Loading /> : filtered.length === 0 ? (
-        <div className="card"><EmptyState icon="activity" title="No activity found" subtitle={q ? 'Try a different search term.' : 'Actions will appear here as people use the platform.'} /></div>
+        <div className={styles.card}>
+          <EmptyState icon="activity" title="No activity found" subtitle={q ? 'Try a different search term.' : 'Actions will appear here as people use the platform.'} />
+        </div>
       ) : (
-        <div className="space-y-6">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           {groups.map(([day, items]) => (
             <div key={day}>
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">{dayLabel(day)}</div>
-              <div className="card divide-y divide-slate-50">
+              <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--ink-soft)', marginBottom: '0.75rem' }}>
+                {dayLabel(day)}
+              </div>
+              <div className={styles.card}>
                 {items.map(r => {
                   const ic = ICON_FOR(r.action);
+                  const toneClass = styles[`tone_${ic.tone}`] || styles.tone_slate;
                   return (
-                    <div key={r.id} className="flex items-start gap-3.5 px-5 py-3.5">
-                      <span className={`grid place-items-center h-9 w-9 rounded-lg flex-shrink-0 ${TONE[ic.tone]}`}><Icon name={ic.name} className="w-[18px] h-[18px]" /></span>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-sm text-slate-700">{r.detail || r.action.replace(/_/g, ' ')}</div>
-                        <div className="flex items-center gap-2 text-xs text-slate-400 mt-1">
-                          <span className="inline-flex items-center gap-1.5"><Avatar name={r.user_name} size="sm" />{r.user_name || 'System'}</span>
-                          {r.role && <span className="text-slate-300">· {roleLabel(r.role)}</span>}
+                    <div key={r.id} className={styles.itemRow}>
+                      <span className={`${styles.iconBox} ${toneClass}`}>
+                        <Icon name={ic.name} style={{ width: '1.125rem', height: '1.125rem' }} />
+                      </span>
+                      <div className={styles.itemBody}>
+                        <div className={styles.itemDetail}>{r.detail || r.action.replace(/_/g, ' ')}</div>
+                        <div className={styles.itemMeta}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem' }}>
+                            <Avatar name={r.user_name} size="sm" />
+                            {r.user_name || 'System'}
+                          </span>
+                          {r.role && <span style={{ color: 'var(--hairline)' }}>· {roleLabel(r.role)}</span>}
                         </div>
                       </div>
-                      <span className="text-xs text-slate-400 whitespace-nowrap flex-shrink-0" title={fmtDateTime(r.created_at)}>{timeAgo(r.created_at)}</span>
+                      <span className={styles.itemTime} title={fmtDateTime(r.created_at)}>{timeAgo(r.created_at)}</span>
                     </div>
                   );
                 })}

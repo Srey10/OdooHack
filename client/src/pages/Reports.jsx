@@ -2,60 +2,106 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import Icon from '../icons';
 import { PageHeader, Loading, EmptyState, StatusBadge, money, titleCase } from '../ui';
+import styles from './Reports.module.css';
 
-const STATUS_BAR = {
-  available: 'bg-emerald-500', allocated: 'bg-brand-500', reserved: 'bg-violet-500',
-  under_maintenance: 'bg-amber-500', lost: 'bg-rose-500', retired: 'bg-slate-400', disposed: 'bg-slate-300',
+const STATUS_BAR_MAP = {
+  available: styles.bar_available,
+  allocated: styles.bar_allocated,
+  reserved: styles.bar_reserved,
+  under_maintenance: styles.bar_under_maintenance,
+  lost: styles.bar_lost,
+  retired: styles.bar_retired,
+  disposed: styles.bar_disposed,
 };
 
 export default function Reports() {
   const [d, setD] = useState(null);
-  useEffect(() => { api.get('/reports').then(setD).catch(() => setD(false)); }, []);
+  
+  useEffect(() => {
+    api
+      .get('/reports')
+      .then(setD)
+      .catch(() => setD(false));
+  }, []);
+
   if (d === null) return <Loading label="Compiling reports" />;
-  if (d === false) return <div className="card"><EmptyState icon="chart" title="Couldn't load reports" /></div>;
+  if (d === false) return <div className={styles.card}><EmptyState icon="chart" title="Couldn't load reports" /></div>;
 
   const totalAssets = d.byStatus.reduce((s, x) => s + x.c, 0);
   const totalValue = d.byDept.reduce((s, x) => s + (x.value || 0), 0);
-  const maxCat = Math.max(1, ...d.byCategory.map(x => x.c));
-  const maxUtil = Math.max(1, ...d.utilization.map(x => x.allocations));
-  const maxHeat = Math.max(1, ...d.heatmap.map(x => x.count));
+  const maxCat = Math.max(1, ...d.byCategory.map((x) => x.c));
+  const maxUtil = Math.max(1, ...d.utilization.map((x) => x.allocations));
+  const maxHeat = Math.max(1, ...d.heatmap.map((x) => x.count));
 
   return (
     <div>
-      <PageHeader title="Reports & Analytics" subtitle="Portfolio health at a glance — composition, value, utilization and booking demand." />
+      <PageHeader
+        title="Reports & Analytics"
+        subtitle="Portfolio health at a glance — composition, value, utilization and booking demand."
+      />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className={styles.statsGrid}>
         <Stat icon="box" tone="brand" label="Total Assets" value={totalAssets} />
         <Stat icon="chart" tone="emerald" label="Portfolio Value" value={money(totalValue)} />
-        <Stat icon="wrench" tone="amber" label="Maintenance Records" value={d.maintByCat.reduce((s, x) => s + x.c, 0)} />
+        <Stat
+          icon="wrench"
+          tone="amber"
+          label="Maintenance Records"
+          value={d.maintByCat.reduce((s, x) => s + x.c, 0)}
+        />
         <Stat icon="box" tone="violet" label="Idle & Available" value={d.idle.length} />
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className={styles.panelsGrid}>
         {/* Status composition */}
         <Panel title="Asset Status Composition" subtitle="Distribution across the lifecycle">
-          <div className="flex h-3 rounded-full overflow-hidden mb-4">
-            {d.byStatus.filter(s => s.c).map(s => <div key={s.status} className={STATUS_BAR[s.status] || 'bg-slate-300'} style={{ width: `${(s.c / totalAssets) * 100}%` }} title={`${titleCase(s.status)}: ${s.c}`} />)}
+          <div style={{ display: 'flex', height: '0.75rem', borderRadius: 'var(--radius-pill)', overflow: 'hidden', marginBottom: '1rem' }}>
+            {d.byStatus
+              .filter((s) => s.c)
+              .map((s) => {
+                const barCls = STATUS_BAR_MAP[s.status] || '';
+                return (
+                  <div
+                    key={s.status}
+                    className={barCls}
+                    style={{ width: `${(s.c / totalAssets) * 100}%` }}
+                    title={`${titleCase(s.status)}: ${s.c}`}
+                  />
+                );
+              })}
           </div>
-          <div className="space-y-2.5">
-            {d.byStatus.filter(s => s.c).sort((a, b) => b.c - a.c).map(s => (
-              <div key={s.status} className="flex items-center gap-3 text-sm">
-                <span className={`h-2.5 w-2.5 rounded-full ${STATUS_BAR[s.status] || 'bg-slate-300'}`} />
-                <StatusBadge value={s.status} />
-                <span className="ml-auto font-semibold text-slate-700 tabular-nums">{s.c}</span>
-                <span className="text-xs text-slate-400 w-10 text-right tabular-nums">{Math.round((s.c / totalAssets) * 100)}%</span>
-              </div>
-            ))}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
+            {d.byStatus
+              .filter((s) => s.c)
+              .sort((a, b) => b.c - a.c)
+              .map((s) => {
+                const barCls = STATUS_BAR_MAP[s.status] || '';
+                return (
+                  <div key={s.status} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.875rem' }}>
+                    <span className={barCls} style={{ width: '0.625rem', height: '0.625rem', borderRadius: '50%' }} />
+                    <StatusBadge value={s.status} />
+                    <span style={{ marginLeft: 'auto', fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>{s.c}</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--ink-soft)', width: '2.5rem', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                      {Math.round((s.c / totalAssets) * 100)}%
+                    </span>
+                  </div>
+                );
+              })}
           </div>
         </Panel>
 
         {/* By category */}
         <Panel title="Assets by Category" subtitle="Register composition by type">
-          <div className="space-y-3">
-            {d.byCategory.map(c => (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {d.byCategory.map((c) => (
               <div key={c.name}>
-                <div className="flex justify-between text-sm mb-1"><span className="text-slate-600">{c.name}</span><span className="font-semibold text-slate-700 tabular-nums">{c.c}</span></div>
-                <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-brand-500 rounded-full" style={{ width: `${(c.c / maxCat) * 100}%` }} /></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', marginBottom: '0.25rem' }}>
+                  <span style={{ color: 'var(--ink)' }}>{c.name}</span>
+                  <span style={{ fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>{c.c}</span>
+                </div>
+                <div className={styles.progressTrack}>
+                  <div className={styles.progressFill} style={{ width: `${(c.c / maxCat) * 100}%` }} />
+                </div>
               </div>
             ))}
           </div>
@@ -63,12 +109,24 @@ export default function Reports() {
 
         {/* By department + value */}
         <Panel title="Value by Department" subtitle="Acquisition cost held per department">
-          <div className="overflow-x-auto -mx-1">
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs uppercase tracking-wide text-slate-400"><th className="py-2 font-semibold">Department</th><th className="py-2 font-semibold text-right">Assets</th><th className="py-2 font-semibold text-right">Value</th></tr></thead>
-              <tbody className="divide-y divide-slate-50">
-                {d.byDept.map(x => (
-                  <tr key={x.name}><td className="py-2.5 text-slate-700 font-medium">{x.name}</td><td className="py-2.5 text-right text-slate-600 tabular-nums">{x.c}</td><td className="py-2.5 text-right font-semibold text-slate-800 tabular-nums">{money(x.value)}</td></tr>
+          <div style={{ overflowX: 'auto', margin: '0 -0.25rem' }}>
+            <table style={{ width: '100%', fontSize: '0.875rem', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--ink-soft)', borderBottom: '1px solid var(--hairline)' }}>
+                  <th style={{ padding: '0.5rem 0', fontWeight: 600 }}>Department</th>
+                  <th style={{ padding: '0.5rem 0', fontWeight: 600, textAlign: 'right' }}>Assets</th>
+                  <th style={{ padding: '0.5rem 0', fontWeight: 600, textAlign: 'right' }}>Value</th>
+                </tr>
+              </thead>
+              <tbody style={{ divideY: 'none' }}>
+                {d.byDept.map((x) => (
+                  <tr key={x.name} style={{ borderBottom: '1px solid var(--hairline)' }}>
+                    <td style={{ padding: '0.625rem 0', color: 'var(--ink)', fontWeight: 500 }}>{x.name}</td>
+                    <td style={{ padding: '0.625rem 0', textAlign: 'right', color: 'var(--ink-soft)', fontVariantNumeric: 'tabular-nums' }}>{x.c}</td>
+                    <td style={{ padding: '0.625rem 0', textAlign: 'right', fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                      {money(x.value)}
+                    </td>
+                  </tr>
                 ))}
               </tbody>
             </table>
@@ -77,12 +135,22 @@ export default function Reports() {
 
         {/* Utilization */}
         <Panel title="Most Utilized Assets" subtitle="Ranked by allocation frequency">
-          {d.utilization.length === 0 ? <EmptyState icon="chart" title="No allocation data yet" /> : (
-            <div className="space-y-3">
-              {d.utilization.map(u => (
+          {d.utilization.length === 0 ? (
+            <EmptyState icon="chart" title="No allocation data yet" />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {d.utilization.map((u) => (
                 <div key={u.tag}>
-                  <div className="flex justify-between text-sm mb-1"><span className="text-slate-600 truncate">{u.name} <span className="text-slate-400">· {u.tag}</span></span><span className="font-semibold text-slate-700 tabular-nums">{u.allocations}</span></div>
-                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(u.allocations / maxUtil) * 100}%` }} /></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', marginBottom: '0.25rem' }}>
+                    <span style={{ color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {u.name}{' '}
+                      <span style={{ color: 'var(--ink-soft)' }}>· {u.tag}</span>
+                    </span>
+                    <span style={{ fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>{u.allocations}</span>
+                  </div>
+                  <div className={styles.progressTrack}>
+                    <div className={styles.progressFillGreen} style={{ width: `${(u.allocations / maxUtil) * 100}%` }} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -91,13 +159,15 @@ export default function Reports() {
 
         {/* Maintenance by category */}
         <Panel title="Maintenance by Category" subtitle="Where repair demand concentrates">
-          {d.maintByCat.length === 0 ? <EmptyState icon="wrench" title="No maintenance records" /> : (
-            <div className="space-y-2.5">
-              {d.maintByCat.map(m => (
-                <div key={m.name} className="flex items-center gap-3 text-sm">
-                  <Icon name="wrench" className="w-4 h-4 text-amber-500" />
-                  <span className="text-slate-600">{m.name}</span>
-                  <span className="ml-auto font-semibold text-slate-700 tabular-nums">{m.c}</span>
+          {d.maintByCat.length === 0 ? (
+            <EmptyState icon="wrench" title="No maintenance records" />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
+              {d.maintByCat.map((m) => (
+                <div key={m.name} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.875rem' }}>
+                  <Icon name="wrench" style={{ width: '1rem', height: '1rem', color: 'var(--status-maintenance)' }} />
+                  <span style={{ color: 'var(--ink)' }}>{m.name}</span>
+                  <span style={{ marginLeft: 'auto', fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>{m.c}</span>
                 </div>
               ))}
             </div>
@@ -106,9 +176,24 @@ export default function Reports() {
 
         {/* Idle assets */}
         <Panel title="Idle Assets" subtitle="Available but never allocated">
-          {d.idle.length === 0 ? <EmptyState icon="box" title="No idle assets" subtitle="Every available asset has seen use." /> : (
-            <div className="flex flex-wrap gap-2">
-              {d.idle.map(i => <span key={i.tag} className="pill bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-500/15">{i.name} · {i.tag}</span>)}
+          {d.idle.length === 0 ? (
+            <EmptyState icon="box" title="No idle assets" subtitle="Every available asset has seen use." />
+          ) : (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              {d.idle.map((i) => (
+                <span
+                  key={i.tag}
+                  className="pill"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    color: 'var(--ink-soft)',
+                    fontSize: '0.75rem',
+                    border: '1px solid var(--hairline)',
+                  }}
+                >
+                  {i.name} · {i.tag}
+                </span>
+              ))}
             </div>
           )}
         </Panel>
@@ -116,34 +201,52 @@ export default function Reports() {
 
       {/* Booking heatmap */}
       <Panel title="Booking Demand by Hour" subtitle="When shared resources are reserved" className="mt-5">
-        <div className="flex items-end gap-1 h-32">
-          {d.heatmap.map(h => (
-            <div key={h.hour} className="flex-1 flex flex-col items-center justify-end group">
-              <div className="w-full rounded-t bg-brand-500/80 group-hover:bg-brand-600 transition-colors" style={{ height: `${(h.count / maxHeat) * 100}%`, minHeight: h.count ? '4px' : '0' }} title={`${h.hour}:00 — ${h.count} bookings`} />
+        <div className={styles.heatmapContainer}>
+          {d.heatmap.map((h) => (
+            <div key={h.hour} className={styles.heatmapBarWrapper}>
+              <div
+                className={styles.heatmapBar}
+                style={{
+                  height: `${(h.count / maxHeat) * 100}%`,
+                  minHeight: h.count ? '4px' : '0',
+                }}
+                title={`${h.hour}:00 — ${h.count} bookings`}
+              />
             </div>
           ))}
         </div>
-        <div className="flex justify-between text-[10px] text-slate-400 mt-2"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.625rem', color: 'var(--ink-soft)', marginTop: '0.5rem' }}>
+          <span>00:00</span>
+          <span>06:00</span>
+          <span>12:00</span>
+          <span>18:00</span>
+          <span>23:00</span>
+        </div>
       </Panel>
     </div>
   );
 }
 
 function Stat({ icon, tone, label, value }) {
-  const t = { brand: 'bg-brand-50 text-brand-600', emerald: 'bg-emerald-50 text-emerald-600', amber: 'bg-amber-50 text-amber-600', violet: 'bg-violet-50 text-violet-600' }[tone];
+  const toneClass = styles[`tone_${tone}`] || styles.tone_brand;
   return (
-    <div className="card p-4">
-      <div className={`grid place-items-center h-9 w-9 rounded-lg ${t}`}><Icon name={icon} className="w-[18px] h-[18px]" /></div>
-      <div className="mt-3 text-[22px] font-bold tracking-tight text-slate-900 tabular-nums">{value}</div>
-      <div className="text-xs text-slate-500 mt-0.5">{label}</div>
+    <div className={styles.statCard}>
+      <div className={`${styles.statIconWrapper} ${toneClass}`}>
+        <Icon name={icon} style={{ width: '1.125rem', height: '1.125rem' }} />
+      </div>
+      <div className={styles.statValue}>{value}</div>
+      <div className={styles.statLabel}>{label}</div>
     </div>
   );
 }
 
 function Panel({ title, subtitle, children, className = '' }) {
   return (
-    <div className={`card p-5 ${className}`}>
-      <div className="mb-4"><div className="font-semibold text-slate-800">{title}</div>{subtitle && <div className="text-xs text-slate-400 mt-0.5">{subtitle}</div>}</div>
+    <div className={`${styles.panel} ${className}`}>
+      <div className={styles.panelHeader}>
+        <div className={styles.panelTitle}>{title}</div>
+        {subtitle && <div className={styles.panelSubtitle}>{subtitle}</div>}
+      </div>
       {children}
     </div>
   );

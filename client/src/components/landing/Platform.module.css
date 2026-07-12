@@ -1,0 +1,158 @@
+.section {
+  background-color: var(--background);
+  border-radius: var(--radius-card-lg);
+  margin-top: -2.5rem;
+  padding: 4rem 1.5rem 5rem 1.5rem;
+  z-index: 15;
+  position: relative;
+  box-shadow: 0 -15px 30px rgba(0, 0, 0, 0.03);
+}
+
+@media (min-width: 640px) {
+  .section {
+    padding: 4rem 2.5rem 5rem 2.5rem;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  align-items: flex-end;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr 1.5fr;
+  }
+}
+
+.introCol {
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.iconTile {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand);
+  margin-bottom: 1.5rem;
+}
+
+.iconSvg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.title {
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+
+.bodyParagraph {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  max-width: 20rem;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.wordClip {
+  overflow: hidden;
+  display: inline-block;
+  padding-bottom: 0.12em;
+}
+
+.wordSpan {
+  display: inline-block;
+  white-space: pre-wrap;
+}
+
+/* Screenshot Cards Column */
+.cardsCol {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .cardsCol {
+    flex-direction: row;
+    gap: 1.25rem;
+    align-items: flex-end;
+  }
+}
+
+.cardReveal {
+  flex: 1;
+}
+
+@media (min-width: 640px) {
+  .offsetCard {
+    margin-bottom: 2rem;
+  }
+}
+
+.screenshotCard {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background-color: var(--surface);
+  position: relative;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--hairline);
+}
+
+.screenshotImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 0.75rem 1rem;
+  color: var(--on-brand);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.captionTitle {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.captionDesc {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Dark Card Caption */
+.darkCaption {
+  background-color: rgba(16, 19, 23, 0.4);
+}
+
+/* Teal Card Caption */
+.tealCaption {
+  background-color: rgba(63, 125, 140, 0.55);
+}

@@ -1,0 +1,38 @@
+.container {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.dot:hover {
+  transform: scale(1.25);
+}
+
+/* Dark Tone (light background sections) */
+.dark {
+  background-color: var(--hairline);
+}
+
+.dark.active {
+  background-color: var(--ink);
+}
+
+/* Light Tone (dark background sections) */
+.light {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+.light.active {
+  background-color: var(--background);
+}

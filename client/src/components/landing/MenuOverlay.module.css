@@ -1,0 +1,150 @@
+.wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--brand-deep);
+}
+
+.panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  z-index: 10;
+  color: var(--on-brand);
+}
+
+@media (min-width: 640px) {
+  .panel {
+    padding: 2.5rem;
+  }
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.brandWordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.brandMark {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.brandName {
+  font-weight: 500;
+}
+
+.closeBtn {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-brand);
+  transition: background-color 0.25s ease;
+  flex-shrink: 0;
+}
+
+.closeBtn:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.closeSvg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Center Nav */
+.centerNav {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  flex: 1;
+  padding: 3rem 0;
+}
+
+.linkRevealWrapper {
+  overflow: hidden;
+}
+
+.navLink {
+  display: block;
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--on-brand);
+  transition: color 0.25s ease;
+}
+
+@media (min-width: 640px) {
+  .navLink {
+    font-size: 4.5rem;
+  }
+}
+
+.navLink:hover {
+  color: var(--brand-light);
+}
+
+/* Bottom Row */
+.bottomRow {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .bottomRow {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.demoBtn {
+  width: fit-content;
+}
+
+.socialNav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: 0.875rem;
+}
+
+.socialLink {
+  color: rgba(255, 255, 255, 0.7);
+  transition: color 0.25s ease;
+}
+
+.socialLink:hover {
+  color: var(--on-brand);
+}

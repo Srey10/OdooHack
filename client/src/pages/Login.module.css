@@ -1,0 +1,357 @@
+.container {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 1024px) {
+  .container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Brand Panel */
+.brandPanel {
+  position: relative;
+  background-color: var(--brand-deep);
+  color: var(--on-brand);
+  padding: 3rem;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  z-index: 10;
+}
+
+@media (min-width: 1024px) {
+  .brandPanel {
+    display: flex;
+  }
+}
+
+.glow1 {
+  position: absolute;
+  top: -6rem;
+  right: -6rem;
+  height: 24rem;
+  width: 24rem;
+  border-radius: 50%;
+  background-color: rgba(255, 106, 61, 0.15);
+  filter: blur(80px);
+  -webkit-filter: blur(80px);
+  z-index: -1;
+}
+
+.glow2 {
+  position: absolute;
+  bottom: 0;
+  left: -5rem;
+  height: 20rem;
+  width: 20rem;
+  border-radius: 50%;
+  background-color: rgba(255, 106, 61, 0.08);
+  filter: blur(80px);
+  -webkit-filter: blur(80px);
+  z-index: -1;
+}
+
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logoIcon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-xl);
+  background-color: var(--brand);
+  box-shadow: 0 4px 12px rgba(255, 106, 61, 0.4);
+  color: var(--on-brand);
+}
+
+.logoTitle {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.logoSubtitle {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.brandContent {
+  position: relative;
+}
+
+.brandTitle {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  max-width: 28rem;
+}
+
+.brandDesc {
+  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 1rem;
+  max-width: 28rem;
+  line-height: 1.6;
+}
+
+.featuresGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-top: 2.5rem;
+  max-width: 32rem;
+}
+
+.featureCard {
+  border-radius: var(--radius-card);
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 1rem;
+}
+
+.featureIcon {
+  color: var(--brand-light);
+}
+
+.featureTitle {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--on-brand);
+  margin-top: 0.625rem;
+}
+
+.featureDesc {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 0.25rem;
+  line-height: 1.4;
+}
+
+.footer {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Form Panel */
+.formPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background-color: var(--surface);
+}
+
+@media (min-width: 640px) {
+  .formPanel {
+    padding: 2.5rem;
+  }
+}
+
+.formWrapper {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.logoRowMobile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .logoRowMobile {
+    display: none;
+  }
+}
+
+.logoIconMobile {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-xl);
+  background-color: var(--brand);
+  color: var(--on-brand);
+}
+
+.logoTitleMobile {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.formHeaderTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.formHeaderSubtitle {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  margin-top: 0.375rem;
+  line-height: 1.4;
+}
+
+.form {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.formInput {
+  width: 100%;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--hairline);
+  background-color: var(--surface-card);
+  padding: 0.6875rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.formInput:focus {
+  outline: none;
+  border-color: var(--brand-light);
+  box-shadow: 0 0 0 2px rgba(255, 143, 102, 0.15);
+}
+
+.errAlert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--status-lost);
+  background-color: rgba(214, 69, 69, 0.05);
+  border: 1px solid rgba(214, 69, 69, 0.1);
+  border-radius: var(--radius-xl);
+  padding: 0.625rem 0.875rem;
+}
+
+.errIcon {
+  margin-top: 0.125rem;
+  flex-shrink: 0;
+}
+
+.forgotPwdRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -0.25rem;
+}
+
+.forgotPwdLink {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--brand);
+}
+
+.forgotPwdLink:hover {
+  color: var(--brand-light);
+}
+
+.submitBtn {
+  width: 100%;
+  background-color: var(--brand);
+  color: var(--on-brand);
+  border-radius: var(--radius-xl);
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background-color: var(--brand-light);
+}
+
+.submitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.switchModeRow {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.switchModeBtn {
+  font-weight: 500;
+  color: var(--brand);
+}
+
+.switchModeBtn:hover {
+  color: var(--brand-light);
+}
+
+.demoSection {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.demoHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+  margin-bottom: 0.75rem;
+}
+
+.demoIcon {
+  color: var(--brand);
+}
+
+.demoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.demoCard {
+  text-align: left;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--hairline);
+  background-color: var(--surface-card);
+  padding: 0.75rem 0.875rem;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.demoCard:hover {
+  border-color: var(--brand-light);
+  background-color: rgba(255, 106, 61, 0.03);
+}
+
+.demoRole {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.demoEmail {
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

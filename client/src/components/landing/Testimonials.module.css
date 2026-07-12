@@ -1,0 +1,92 @@
+.section {
+  background-color: var(--background);
+  padding: 5rem 1.5rem;
+  z-index: 10;
+  position: relative;
+}
+
+@media (min-width: 640px) {
+  .section {
+    padding: 6rem 2.5rem;
+  }
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.title {
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-top: 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  margin-top: 3.5rem;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.gridItem {
+  display: block;
+}
+
+.card {
+  height: 100%;
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: background-color 0.25s ease;
+}
+
+.quoteGlyph {
+  font-size: 3rem;
+  font-weight: 500;
+  color: var(--brand);
+  line-height: 1;
+  display: block;
+}
+
+.quoteText {
+  font-size: 1.125rem;
+  color: var(--ink);
+  line-height: 1.6;
+  margin-top: 1rem;
+  flex: 1;
+  font-style: normal;
+}
+
+.authorInfo {
+  border-top: 1px solid var(--hairline);
+  padding-top: 1rem;
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.authorName {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.authorRole {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}

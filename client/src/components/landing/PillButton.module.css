@@ -1,0 +1,46 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  padding: 0.875rem 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  user-select: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.solid {
+  background-color: var(--ink);
+  color: var(--on-brand);
+}
+
+.solid:hover:not(:disabled) {
+  background-color: var(--brand-deep);
+}
+
+.outline {
+  background-color: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+}
+
+.outline:hover:not(:disabled) {
+  background-color: var(--surface);
+}
+
+.light {
+  background-color: var(--background);
+  color: var(--ink);
+}
+
+.light:hover:not(:disabled) {
+  opacity: 0.9;
+}

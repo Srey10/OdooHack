@@ -31,12 +31,25 @@ const P = {
   sparkle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z',
 };
 
-export default function Icon({ name, className = 'w-5 h-5', strokeWidth = 1.8 }) {
+export default function Icon({ name, className = '', style = {}, strokeWidth = 1.8 }) {
   const d = P[name] || '';
+  const defaultStyle = { width: '1.25rem', height: '1.25rem', flexShrink: 0, ...style };
+
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {d.split('M').filter(Boolean).map((seg, i) => <path key={i} d={'M' + seg} />)}
+    <svg
+      className={className}
+      style={defaultStyle}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {d.split('M').filter(Boolean).map((seg, i) => (
+        <path key={i} d={'M' + seg} />
+      ))}
     </svg>
   );
 }

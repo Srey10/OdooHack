@@ -3,6 +3,7 @@ import { api } from '../api';
 import { useToast } from '../store';
 import Icon from '../icons';
 import { PageHeader, Tabs, Table, Modal, Field, Select, StatusBadge, Avatar, roleLabel, Loading, EmptyState } from '../ui';
+import styles from './Organization.module.css';
 
 export default function Organization() {
   const [tab, setTab] = useState('departments');
@@ -14,7 +15,7 @@ export default function Organization() {
         { value: 'categories', label: 'Asset Categories' },
         { value: 'employees', label: 'Employee Directory' },
       ]} />
-      <div className="mt-5">
+      <div style={{ marginTop: '1.25rem' }}>
         {tab === 'departments' && <Departments />}
         {tab === 'categories' && <Categories />}
         {tab === 'employees' && <Employees />}
@@ -34,19 +35,30 @@ function Departments() {
   if (!rows) return <Loading />;
 
   return (
-    <div className="card overflow-hidden">
+    <div className={styles.card}>
       <Toolbar title={`${rows.length} departments`} onAdd={() => setEdit({})} addLabel="New Department" />
       {rows.length === 0 ? <EmptyState icon="building" title="No departments yet" subtitle="Create your first department to start organizing people and assets." /> :
         <Table columns={[{ label: 'Department' }, { label: 'Head' }, { label: 'Parent' }, { label: 'Members' }, { label: 'Assets' }, { label: 'Status' }, { label: '', right: true }]}>
           {rows.map(d => (
-            <tr key={d.id} className="hover:bg-slate-50">
-              <td className="td font-semibold text-slate-800">{d.name}</td>
-              <td className="td">{d.head_name ? <span className="inline-flex items-center gap-2"><Avatar name={d.head_name} size="sm" />{d.head_name}</span> : <span className="text-slate-400">Unassigned</span>}</td>
-              <td className="td text-slate-500">{d.parent_name || '—'}</td>
-              <td className="td tabular-nums">{d.member_count}</td>
-              <td className="td tabular-nums">{d.asset_count}</td>
+            <tr key={d.id} className="tr">
+              <td className="td" style={{ fontWeight: 600, color: 'var(--ink)' }}>{d.name}</td>
+              <td className="td">
+                {d.head_name ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <Avatar name={d.head_name} size="sm" />
+                    {d.head_name}
+                  </span>
+                ) : (
+                  <span style={{ color: 'var(--ink-soft)' }}>Unassigned</span>
+                )}
+              </td>
+              <td className="td" style={{ color: 'var(--ink-soft)' }}>{d.parent_name || '—'}</td>
+              <td className="td" style={{ fontVariantNumeric: 'tabular-nums' }}>{d.member_count}</td>
+              <td className="td" style={{ fontVariantNumeric: 'tabular-nums' }}>{d.asset_count}</td>
               <td className="td"><StatusBadge value={d.status} /></td>
-              <td className="td text-right"><button className="btn-subtle" onClick={() => setEdit(d)}>Edit</button></td>
+              <td className="td" style={{ textAlign: 'right' }}>
+                <button className={styles.btnSubtle} onClick={() => setEdit(d)}>Edit</button>
+              </td>
             </tr>
           ))}
         </Table>}
@@ -54,6 +66,7 @@ function Departments() {
     </div>
   );
 }
+
 function DeptModal({ dept, users, departments, onClose, onSaved }) {
   const [f, setF] = useState({ name: dept.name || '', head_id: dept.head_id || '', parent_id: dept.parent_id || '', status: dept.status || 'active' });
   const [busy, setBusy] = useState(false);
@@ -68,14 +81,31 @@ function DeptModal({ dept, users, departments, onClose, onSaved }) {
   };
   return (
     <Modal open onClose={onClose} title={dept.id ? 'Edit Department' : 'New Department'} subtitle="Assigning a head promotes that employee to Department Head."
-      footer={<><button className="btn-ghost" onClick={onClose}>Cancel</button><button className="btn-primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button></>}>
-      <div className="space-y-4">
-        <Field label="Name" required><input className="input" value={f.name} onChange={set('name')} placeholder="e.g. Operations" autoFocus /></Field>
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="Department Head"><Select value={f.head_id} onChange={set('head_id')}><option value="">Unassigned</option>{users.filter(u => u.status === 'active').map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</Select></Field>
-          <Field label="Parent Department"><Select value={f.parent_id} onChange={set('parent_id')}><option value="">None (top-level)</option>{departments.filter(d => d.id !== dept.id).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</Select></Field>
+      footer={<><button className={styles.btnGhost} onClick={onClose}>Cancel</button><button className={styles.btnPrimary} onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button></>}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <Field label="Name" required>
+          <input className={styles.inputText} value={f.name} onChange={set('name')} placeholder="e.g. Operations" autoFocus />
+        </Field>
+        <div className={styles.formGrid}>
+          <Field label="Department Head">
+            <Select value={f.head_id} onChange={set('head_id')}>
+              <option value="">Unassigned</option>
+              {users.filter(u => u.status === 'active').map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+            </Select>
+          </Field>
+          <Field label="Parent Department">
+            <Select value={f.parent_id} onChange={set('parent_id')}>
+              <option value="">None (top-level)</option>
+              {departments.filter(d => d.id !== dept.id).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </Select>
+          </Field>
         </div>
-        <Field label="Status"><Select value={f.status} onChange={set('status')}><option value="active">Active</option><option value="inactive">Inactive</option></Select></Field>
+        <Field label="Status">
+          <Select value={f.status} onChange={set('status')}>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </Select>
+        </Field>
       </div>
     </Modal>
   );
@@ -90,18 +120,30 @@ function Categories() {
   useEffect(() => { load(); }, []);
   if (!rows) return <Loading />;
   return (
-    <div className="card overflow-hidden">
+    <div className={styles.card}>
       <Toolbar title={`${rows.length} categories`} onAdd={() => setEdit({})} addLabel="New Category" />
       {rows.length === 0 ? <EmptyState icon="box" title="No categories yet" /> :
         <Table columns={[{ label: 'Category' }, { label: 'Description' }, { label: 'Custom Fields' }, { label: 'Assets' }, { label: 'Status' }, { label: '', right: true }]}>
           {rows.map(c => (
-            <tr key={c.id} className="hover:bg-slate-50">
-              <td className="td font-semibold text-slate-800">{c.name}</td>
-              <td className="td text-slate-500 max-w-xs truncate">{c.description || '—'}</td>
-              <td className="td">{c.custom_fields.length ? <span className="flex flex-wrap gap-1">{c.custom_fields.map(cf => <span key={cf} className="pill bg-slate-100 text-slate-600">{cf}</span>)}</span> : <span className="text-slate-400">—</span>}</td>
-              <td className="td tabular-nums">{c.asset_count}</td>
+            <tr key={c.id} className="tr">
+              <td className="td" style={{ fontWeight: 600, color: 'var(--ink)' }}>{c.name}</td>
+              <td className="td" style={{ color: 'var(--ink-soft)', maxWidth: '16rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.description || '—'}</td>
+              <td className="td">
+                {c.custom_fields.length ? (
+                  <span style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem' }}>
+                    {c.custom_fields.map(cf => (
+                      <span key={cf} className="pill" style={{ backgroundColor: 'var(--surface)', color: 'var(--ink-soft)' }}>{cf}</span>
+                    ))}
+                  </span>
+                ) : (
+                  <span style={{ color: 'var(--ink-soft)' }}>—</span>
+                )}
+              </td>
+              <td className="td" style={{ fontVariantNumeric: 'tabular-nums' }}>{c.asset_count}</td>
               <td className="td"><StatusBadge value={c.status} /></td>
-              <td className="td text-right"><button className="btn-subtle" onClick={() => setEdit(c)}>Edit</button></td>
+              <td className="td" style={{ textAlign: 'right' }}>
+                <button className={styles.btnSubtle} onClick={() => setEdit(c)}>Edit</button>
+              </td>
             </tr>
           ))}
         </Table>}
@@ -109,6 +151,7 @@ function Categories() {
     </div>
   );
 }
+
 function CatModal({ cat, onClose, onSaved }) {
   const [f, setF] = useState({ name: cat.name || '', description: cat.description || '', status: cat.status || 'active', fields: (cat.custom_fields || []).join(', ') });
   const [busy, setBusy] = useState(false);
@@ -124,12 +167,23 @@ function CatModal({ cat, onClose, onSaved }) {
   };
   return (
     <Modal open onClose={onClose} title={cat.id ? 'Edit Category' : 'New Category'}
-      footer={<><button className="btn-ghost" onClick={onClose}>Cancel</button><button className="btn-primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button></>}>
-      <div className="space-y-4">
-        <Field label="Name" required><input className="input" value={f.name} onChange={set('name')} placeholder="e.g. Electronics" autoFocus /></Field>
-        <Field label="Description"><input className="input" value={f.description} onChange={set('description')} placeholder="Short description" /></Field>
-        <Field label="Custom fields" hint="Comma-separated, e.g. Warranty Period, RAM"><input className="input" value={f.fields} onChange={set('fields')} placeholder="Warranty Period, RAM" /></Field>
-        <Field label="Status"><Select value={f.status} onChange={set('status')}><option value="active">Active</option><option value="inactive">Inactive</option></Select></Field>
+      footer={<><button className={styles.btnGhost} onClick={onClose}>Cancel</button><button className={styles.btnPrimary} onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button></>}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <Field label="Name" required>
+          <input className={styles.inputText} value={f.name} onChange={set('name')} placeholder="e.g. Electronics" autoFocus />
+        </Field>
+        <Field label="Description">
+          <input className={styles.inputText} value={f.description} onChange={set('description')} placeholder="Short description" />
+        </Field>
+        <Field label="Custom fields" hint="Comma-separated, e.g. Warranty Period, RAM">
+          <input className={styles.inputText} value={f.fields} onChange={set('fields')} placeholder="Warranty Period, RAM" />
+        </Field>
+        <Field label="Status">
+          <Select value={f.status} onChange={set('status')}>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </Select>
+        </Field>
       </div>
     </Modal>
   );
@@ -146,23 +200,36 @@ function Employees() {
   useEffect(() => { load(); api.get('/departments').then(setDepts); }, []);
   if (!rows) return <Loading />;
   const filtered = rows.filter(u => !q || u.name.toLowerCase().includes(q.toLowerCase()) || u.email.toLowerCase().includes(q.toLowerCase()));
+
   return (
-    <div className="card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100">
-        <div className="text-sm font-semibold text-slate-600">{rows.length} employees</div>
-        <div className="relative w-full sm:w-72">
-          <Icon name="search" className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input className="input pl-9" placeholder="Search name or email" value={q} onChange={e => setQ(e.target.value)} />
+    <div className={styles.card}>
+      <div className={styles.toolbar}>
+        <div className={styles.toolbarTitle}>{rows.length} employees</div>
+        <div className={styles.searchWrapper}>
+          <Icon name="search" className={styles.searchIcon} style={{ width: '1rem', height: '1rem' }} />
+          <input className={styles.searchInput} placeholder="Search name or email" value={q} onChange={e => setQ(e.target.value)} />
         </div>
       </div>
       <Table columns={[{ label: 'Employee' }, { label: 'Department' }, { label: 'Role' }, { label: 'Status' }, { label: '', right: true }]}>
         {filtered.map(u => (
-          <tr key={u.id} className="hover:bg-slate-50">
-            <td className="td"><div className="flex items-center gap-3"><Avatar name={u.name} /><div><div className="font-semibold text-slate-800">{u.name}</div><div className="text-xs text-slate-400">{u.email}</div></div></div></td>
-            <td className="td text-slate-500">{u.department_name || '—'}</td>
-            <td className="td"><span className="pill bg-slate-100 text-slate-700">{roleLabel(u.role)}</span></td>
+          <tr key={u.id} className="tr">
+            <td className="td">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <Avatar name={u.name} />
+                <div>
+                  <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{u.name}</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--ink-soft)' }}>{u.email}</div>
+                </div>
+              </div>
+            </td>
+            <td className="td" style={{ color: 'var(--ink-soft)' }}>{u.department_name || '—'}</td>
+            <td className="td">
+              <span className="pill" style={{ backgroundColor: 'var(--surface)', color: 'var(--ink)' }}>{roleLabel(u.role)}</span>
+            </td>
             <td className="td"><StatusBadge value={u.status} /></td>
-            <td className="td text-right"><button className="btn-subtle" onClick={() => setEdit(u)}>Manage</button></td>
+            <td className="td" style={{ textAlign: 'right' }}>
+              <button className={styles.btnSubtle} onClick={() => setEdit(u)}>Manage</button>
+            </td>
           </tr>
         ))}
       </Table>
@@ -170,6 +237,7 @@ function Employees() {
     </div>
   );
 }
+
 function EmpModal({ user, depts, onClose, onSaved }) {
   const [f, setF] = useState({ role: user.role, status: user.status, department_id: user.department_id || '' });
   const [busy, setBusy] = useState(false);
@@ -182,17 +250,33 @@ function EmpModal({ user, depts, onClose, onSaved }) {
   };
   return (
     <Modal open onClose={onClose} title={user.name} subtitle={user.email}
-      footer={<><button className="btn-ghost" onClick={onClose}>Cancel</button><button className="btn-primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button></>}>
-      <div className="space-y-4">
-        <div className="rounded-xl bg-brand-50/60 border border-brand-100 px-3.5 py-2.5 text-xs text-brand-800 flex items-start gap-2">
-          <Icon name="shield" className="w-4 h-4 mt-0.5 flex-shrink-0" /> This is the only place roles are granted. Promote to Department Head or Asset Manager here.
+      footer={<><button className={styles.btnGhost} onClick={onClose}>Cancel</button><button className={styles.btnPrimary} onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button></>}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className={styles.alertBox}>
+          <Icon name="shield" className={styles.alertIcon} style={{ width: '1rem', height: '1rem' }} /> 
+          <span>This is the only place roles are granted. Promote to Department Head or Asset Manager here.</span>
         </div>
-        <Field label="Role"><Select value={f.role} onChange={set('role')}>
-          <option value="employee">Employee</option><option value="dept_head">Department Head</option><option value="asset_manager">Asset Manager</option><option value="admin">Admin</option>
-        </Select></Field>
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="Department"><Select value={f.department_id} onChange={set('department_id')}><option value="">Unassigned</option>{depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</Select></Field>
-          <Field label="Status"><Select value={f.status} onChange={set('status')}><option value="active">Active</option><option value="inactive">Inactive</option></Select></Field>
+        <Field label="Role">
+          <Select value={f.role} onChange={set('role')}>
+            <option value="employee">Employee</option>
+            <option value="dept_head">Department Head</option>
+            <option value="asset_manager">Asset Manager</option>
+            <option value="admin">Admin</option>
+          </Select>
+        </Field>
+        <div className={styles.formGrid}>
+          <Field label="Department">
+            <Select value={f.department_id} onChange={set('department_id')}>
+              <option value="">Unassigned</option>
+              {depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </Select>
+          </Field>
+          <Field label="Status">
+            <Select value={f.status} onChange={set('status')}>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </Select>
+          </Field>
         </div>
       </div>
     </Modal>
@@ -201,9 +285,11 @@ function EmpModal({ user, depts, onClose, onSaved }) {
 
 function Toolbar({ title, onAdd, addLabel }) {
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-      <div className="text-sm font-semibold text-slate-600">{title}</div>
-      <button className="btn-primary !py-2 !px-3.5" onClick={onAdd}><Icon name="plus" className="w-4 h-4" /> {addLabel}</button>
+    <div className={styles.toolbar}>
+      <div className={styles.toolbarTitle}>{title}</div>
+      <button className={styles.btnPrimary} onClick={onAdd}>
+        <Icon name="plus" style={{ width: '1rem', height: '1rem' }} /> {addLabel}
+      </button>
     </div>
   );
 }

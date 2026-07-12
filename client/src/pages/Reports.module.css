@@ -1,0 +1,158 @@
+.card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .statsGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.statCard {
+  background-color: var(--surface-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  padding: 1rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.statIconWrapper {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-xl);
+}
+
+.tone_brand { background-color: rgba(255, 106, 61, 0.1); color: var(--brand); }
+.tone_emerald { background-color: rgba(47, 158, 91, 0.1); color: var(--status-available); }
+.tone_amber { background-color: rgba(217, 154, 27, 0.1); color: var(--status-maintenance); }
+.tone_violet { background-color: rgba(138, 92, 246, 0.1); color: var(--status-reserved); }
+
+.statValue {
+  margin-top: 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  margin-top: 0.25rem;
+}
+
+.panelsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .panelsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.panel {
+  background-color: var(--surface-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-card);
+}
+
+.panelHeader {
+  margin-bottom: 1rem;
+}
+
+.panelTitle {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.panelSubtitle {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  margin-top: 0.125rem;
+}
+
+/* Status colors for Composition bar */
+.bar_available { background-color: var(--status-available); }
+.bar_allocated { background-color: var(--status-allocated); }
+.bar_reserved { background-color: var(--status-reserved); }
+.bar_under_maintenance { background-color: var(--status-maintenance); }
+.bar_lost { background-color: var(--status-lost); }
+.bar_retired { background-color: var(--status-retired); }
+.bar_disposed { background-color: var(--status-disposed); }
+
+/* Heatmap */
+.heatmapContainer {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 8rem;
+  margin-top: 1rem;
+}
+
+.heatmapBarWrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.heatmapBar {
+  width: 100%;
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+  background-color: rgba(255, 106, 61, 0.4);
+  transition: background-color 0.2s;
+}
+
+.heatmapBarWrapper:hover .heatmapBar {
+  background-color: var(--brand);
+}
+
+.progressTrack {
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  overflow: hidden;
+  position: relative;
+}
+
+.progressFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background-color: var(--brand);
+  border-radius: var(--radius-pill);
+}
+
+.progressFillGreen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background-color: var(--status-available);
+  border-radius: var(--radius-pill);
+}

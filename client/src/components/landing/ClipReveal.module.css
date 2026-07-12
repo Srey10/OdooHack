@@ -1,0 +1,16 @@
+.container {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+
+.clipBox {
+  overflow: hidden;
+  display: inline-block;
+  padding-bottom: 0.14em;
+  line-height: normal;
+}
+
+.word {
+  display: inline-block;
+  white-space: pre-wrap;
+}

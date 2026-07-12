@@ -1,0 +1,91 @@
+.card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.searchWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--hairline);
+  background-color: var(--surface-card);
+  padding: 0.625rem 0.875rem 0.625rem 2.25rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+  transition: border-color 0.2s;
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--brand-light);
+}
+
+.iconBox {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-xl);
+  flex-shrink: 0;
+}
+
+.tone_brand { background-color: rgba(255, 106, 61, 0.1); color: var(--brand); }
+.tone_emerald { background-color: rgba(47, 158, 91, 0.1); color: var(--status-available); }
+.tone_amber { background-color: rgba(217, 154, 27, 0.1); color: var(--status-maintenance); }
+.tone_violet { background-color: rgba(138, 92, 246, 0.1); color: var(--status-reserved); }
+.tone_slate { background-color: rgba(138, 143, 153, 0.1); color: var(--status-retired); }
+
+.itemRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.itemRow:last-child {
+  border-bottom: none;
+}
+
+.itemBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemDetail {
+  font-size: 0.875rem;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.itemMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  margin-top: 0.25rem;
+}
+
+.itemTime {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
